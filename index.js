@@ -1,0 +1,154 @@
+const { faker } = require('@faker-js/faker');
+const mysql = require("mysql2");
+const express = require("express");
+const app = express();
+const path = require("path");
+const methodoverride = require("method-override");
+
+app.use(methodoverride("_method"));
+app.use(express.urlencoded({extended:true}));
+app.set("view engine","ejs");
+app.set("views",path.join(__dirname,"/views"));
+
+const connection = mysql.createConnection({
+  host: 'localhost',
+  user: 'root',
+  database: 'delta_app',
+  password: "12345678"
+});
+
+
+//  This is used for single or multiple entries but not dynaically and not for bulk entries
+// let q = "INSERT INTO user (id,username,email,password) VALUES ?";
+// let user1 = ["123","user_abc","123@","abc"];
+// let users = [["123b","user_abcb","123@b","abcb"],
+//              ["123c","user_abcc","123@c","abcc"]];
+
+
+// This is format of establishing and storing data in database 
+// try{
+//     connection.query(q,[users],(err,result) =>{
+//         if (err) throw err;
+//         console.log(result);
+//     });
+// }catch(err){
+//     console.log(err);
+// }
+
+// connection.end();
+
+// This is used to insert data of single person
+// let getRandomUser = () => {
+//   return {
+//     id: faker.string.uuid(),
+//     username: faker.internet.username(),
+//     email: faker.internet.email(),
+//     password: faker.internet.password(),
+//   };
+// }
+// console.log(getRandomUser());
+
+
+
+// This is used to insert data in bulk : added 101 random users
+// let q = "INSERT INTO user (id,username,email,password) VALUES ?";
+
+// let getRandomUser = () => {
+//   return [
+//       faker.string.uuid(),
+//       faker.internet.username(),
+//       faker.internet.email(),
+//       faker.internet.password(),
+//   ];
+// };
+
+// let data = [];
+// for(let i=0;i<=100;i++){
+//     data.push((getRandomUser()));
+// }
+
+// try{
+//     connection.query(q,[data],(err,result) =>{
+//         if (err) throw err;
+//         console.log(result);
+//     });
+// }catch(err){
+//     console.log(err);
+// }
+
+// connection.end();
+
+
+// route 
+
+let getRandomUser = () => {
+  return [
+      faker.string.uuid(),
+      faker.internet.username(),
+      faker.internet.email(),
+      faker.internet.password(),
+  ];
+};
+
+app.get("/",(req,res) =>{
+    let q = `SELECT count(*) FROM user`;
+    try{
+        connection.query(q, (err , result) =>{
+            if (err) throw err;
+            let count = result[0]["count(*)"];
+            res.render("home.ejs",{count});
+        });
+    } catch(err){
+      console.log(err);
+      res.send("some error in DB");
+    }
+});
+
+// show user route
+app.get("/user",(req,res) =>{
+    let q = `select * from user`;
+    try{
+        connection.query(q, (err , users) =>{
+            if (err) throw err;
+            res.render("showUsers.ejs",{users});
+        });
+    } catch(err){
+      console.log(err);
+      res.send("some error in DB");
+    }
+});
+
+// Edit post via id using get request
+app.get("/user/:id/edit",(req,res) => {
+    let {id} = req.params;
+    let q = `select * from user where id = '${id}'`;
+
+    try{
+        connection.query(q, (err , result) =>{
+            if (err) throw err;
+            let user = result [0];
+            res.render("edit.ejs",{user});
+        });
+    } catch(err){
+      console.log(err);
+      res.send("some error in DB");
+    }
+    res.render("edit.ejs");
+});
+
+// Update route using patch
+app.patch("/user/:id",(req,res) =>{
+    res.send("updated");
+});
+
+
+app.listen("8080",() =>{
+    console.log("server is listning to port 8080");
+});
+
+// connection.end();    // not needed
+
+
+
+
+
