@@ -6,7 +6,7 @@
     <title>Edit Username</title>
 </head>
 <body>
-    <h2>You are about to change this user : <%= user.email %></h2>
+    <h2>You are about to change this user: <%= user.email %></h2>
     <form method="post" action="/user/<%= user.id %>?_method=PATCH">
         <textarea name="username"><%= user.username %></textarea>
         <input type="password" name="password" placeholder="enter password">
